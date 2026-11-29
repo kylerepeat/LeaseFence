@@ -1,0 +1,18 @@
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: leasefence-redis
+    # appendonly 开启 AOF 持久化，方便观察重启后 fencing 计数器的行为
+    command: ["redis-server", "--appendonly", "yes", "--notify-keyspace-events", ""]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  redis-data:
